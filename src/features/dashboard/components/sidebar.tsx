@@ -297,3 +297,5 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         )}
       </button>
     </motion.aside>
+  )
+}

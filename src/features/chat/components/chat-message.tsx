@@ -61,7 +61,7 @@ export const ChatMessageBubble = React.memo(({ message }: ChatMessageProps) => {
   }
 
   return (
-    <div
+    <motion.div
       className={cn(
         "flex gap-3 px-4 py-3",
         isUser ? "flex-row-reverse" : "flex-row"
