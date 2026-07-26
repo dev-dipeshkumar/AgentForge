@@ -9,13 +9,13 @@
  */
 
 import { aiService } from '@/core/ai/ai-service'
-import { getAgent } from '../agent-registry'
-import { useAgentStore } from '../stores/agent-store'
+import { getAgent } from './agent-registry'
+import { useAgentStore } from './stores/agent-store'
 import { useFileStore } from '@/features/workspace/stores/file-store'
 import { useMemoryStore } from '@/features/memory/stores/memory-store'
 import { useChatStore } from '@/features/chat/stores/chat-store'
-import type { AgentRole, AIMessage, AIToolCall } from '../types/ai'
-import type { AgentTask, GeneratedFile } from '../stores/agent-store'
+import type { AgentRole, AIMessage, AIToolCall } from './types/ai'
+import type { AgentTask, GeneratedFile } from './stores/agent-store'
 import { executeTool } from '@/core/tools/tool-executor'
 
 // ── JSON extraction helper ────────────────────────────────────────────────────

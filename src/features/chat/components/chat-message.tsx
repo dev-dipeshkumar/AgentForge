@@ -3,6 +3,7 @@
 import * as React from "react"
 import { User, Loader2, AlertTriangle, CheckCircle2 } from "lucide-react"
 import { cn } from "@/shared/utils/cn"
+import { motion } from "framer-motion"
 import type { ChatMessage } from "../types/chat"
 
 const AGENT_COLORS: Record<string, string> = {
