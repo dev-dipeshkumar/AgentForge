@@ -1,0 +1,195 @@
+/* ============================================================
+   AgentForge Enterprise Design System
+   Pass 1: Global Foundation (Tokens, Spacing, Typography)
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@import "tailwindcss";
+
+:root {
+  /* ── 1. Color System (Semantic Tokens) ─────────────────── */
+  /* Brand */
+  --brand-primary: #6366f1;
+  --brand-hover: #4f46e5;
+  --brand-active: #4338ca;
+  --brand-subtle: rgba(99, 102, 241, 0.15);
+  --brand-glow: rgba(99, 102, 241, 0.35);
+
+  /* Surface */
+  --bg-base: #09090b;       /* Level 0: App background */
+  --bg-surface: #121214;    /* Level 1: Cards, panels */
+  --bg-elevated: #18181b;   /* Level 2: Dropdowns, menus */
+  --bg-glass: rgba(18, 18, 20, 0.65); /* Level 3: Modals, overlays */
+  --bg-overlay: rgba(0, 0, 0, 0.7);
+
+  /* Border */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-focus: #6366f1;
+
+  /* Text */
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --text-inverse: #000000;
+
+  /* Semantic */
+  --success-text: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.1);
+  --warning-text: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.1);
+  --danger-text: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.1);
+  --info-text: #3b82f6;
+  --info-bg: rgba(59, 130, 246, 0.1);
+}
+
+.light {
+  /* Surface */
+  --bg-base: #f4f4f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fafafa;
+  --bg-glass: rgba(255, 255, 255, 0.75);
+
+  /* Border */
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --border-default: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.2);
+
+  /* Text */
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+  --text-inverse: #ffffff;
+
+  /* Elevation (Light shadows) */
+  --shadow-level-1: 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-level-2: 0 12px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-level-3: 0 24px 48px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-level-4: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 32px 64px rgba(0, 0, 0, 0.15);
+}
+
+:root {
+  /* ── 2. Spacing System (Strict 4px Grid) ───────────────── */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* ── 3. Radius System ──────────────────────────────────── */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  /* ── 4. Elevation System (Z-Axis) ──────────────────────── */
+  /* Level 1: Cards */
+  --shadow-level-1: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  /* Level 2: Dropdowns */
+  --shadow-level-2: 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  /* Level 3: Modals */
+  --shadow-level-3: 0 24px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* Level 4: Popovers/Tooltips (Max contrast) */
+  --shadow-level-4: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 32px 64px rgba(0, 0, 0, 0.6);
+
+  /* ── 5. Typography System ──────────────────────────────── */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --text-hero: 4rem; /* 64px */
+  --text-h1: 2rem;   /* 32px */
+  --text-h2: 1.5rem; /* 24px */
+  --text-h3: 1.125rem; /* 18px */
+  --text-body: 0.875rem; /* 14px */
+  --text-caption: 0.75rem; /* 12px */
+  --text-small: 0.625rem; /* 10px */
+}
+
+/* ── Tailwind v4 Theme Configuration ───────────────────── */
+@theme inline {
+  /* Enforce Strict Color Tokens */
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-glass: var(--bg-glass);
+  
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-inverse: var(--text-inverse);
+  
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-subtle: var(--brand-subtle);
+  
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+
+  /* Enforce Strict Radius Tokens */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+
+  /* Enforce Strict Shadows */
+  --shadow-level-1: var(--shadow-level-1);
+  --shadow-level-2: var(--shadow-level-2);
+  --shadow-level-3: var(--shadow-level-3);
+  --shadow-level-4: var(--shadow-level-4);
+  --shadow-brand-glow: 0 0 24px var(--brand-glow);
+}
+
+/* ── Global Styles ─────────────────────────────────────── */
+html, body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* typography utilities mapping */
+.text-hero { font-size: var(--text-hero); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; }
+.text-h1 { font-size: var(--text-h1); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.text-h2 { font-size: var(--text-h2); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+.text-h3 { font-size: var(--text-h3); line-height: 1.4; font-weight: 500; }
+.text-body { font-size: var(--text-body); line-height: 1.5; font-weight: 400; }
+.text-caption { font-size: var(--text-caption); line-height: 1.5; font-weight: 500; }
+.text-small { font-size: var(--text-small); line-height: 1; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-full); }
+
+/* Standard Glass Backdrop */
+.backdrop-glass {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
