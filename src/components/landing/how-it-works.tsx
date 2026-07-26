@@ -1,6 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
+import { easings } from "@/shared/animations"
 import { MessageSquare, LayoutTemplate, Rocket } from "lucide-react"
 
 const steps = [
@@ -51,7 +52,7 @@ export function HowItWorks() {
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8, delay: index * 0.2, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.8, delay: index * 0.2, ease: easings.smooth }}
                 className="group text-center"
               >
                 <div 

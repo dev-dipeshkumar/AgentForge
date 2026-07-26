@@ -114,7 +114,7 @@ export const ChatMessageBubble = React.memo(({ message }: ChatMessageProps) => {
               Thinking…
             </span>
           ) : (
-            <MessageContent content={message.content} isStreaming={message.isStreaming} />
+            <MessageContent content={message.content} isStreaming={message.isStreaming ?? false} />
           )}
         </div>
 

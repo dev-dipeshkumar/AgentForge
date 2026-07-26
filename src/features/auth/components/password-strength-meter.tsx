@@ -31,7 +31,7 @@ interface PasswordStrengthMeterProps {
 
 export function PasswordStrengthMeter({ password, className }: PasswordStrengthMeterProps) {
   const strength = useMemo(() => getStrength(password), [password])
-  const level = LEVELS[strength]
+  const level = LEVELS[strength]!
 
   if (!password) return null
 

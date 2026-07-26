@@ -42,7 +42,7 @@ export default function AuthLayout({
     setTestimonialIndex(Math.floor(Math.random() * testimonials.length))
   }, [])
 
-  const testimonial = testimonials[testimonialIndex]
+  const testimonial = testimonials[testimonialIndex]!
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">

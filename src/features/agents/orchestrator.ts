@@ -23,7 +23,7 @@ import { executeTool } from '@/core/tools/tool-executor'
 function extractJSON(text: string): unknown {
   // Try to find JSON block (handles markdown fences)
   const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/)
-  const raw = fenceMatch ? fenceMatch[1] : text
+  const raw = fenceMatch ? fenceMatch[1]! : text
   try {
     return JSON.parse(raw.trim())
   } catch {
@@ -84,7 +84,7 @@ async function runAgent(
         model: agent.model,
         provider: 'puter',
         temperature: agent.temperature,
-        tools: agent.tools,
+        tools: agent.tools || [],
       })) {
         if (chunk.type === 'text_delta' && chunk.delta) {
           roundRaw += chunk.delta
@@ -113,7 +113,7 @@ async function runAgent(
           
           if (toolCall.name === 'image_generate') {
             try {
-              const args = JSON.parse(toolCall.arguments as string)
+              const args = typeof toolCall.arguments === 'string' ? JSON.parse(toolCall.arguments) : toolCall.arguments
               useChatStore.getState().addMessage({
                 id: `sys-${Date.now()}`,
                 role: 'system',

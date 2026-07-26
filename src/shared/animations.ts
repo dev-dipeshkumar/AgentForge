@@ -3,11 +3,11 @@ import { Variants } from "framer-motion"
 // ── Shared Easings ──────────────────────────────────────────────
 export const easings = {
   // Snappy, energetic curve for interactive elements
-  spring: [0.17, 0.67, 0.33, 1],
+  spring: "easeInOut" as const,
   // Smooth, elegant entrance (Apple/Linear style)
-  smooth: [0.16, 1, 0.3, 1],
+  smooth: "easeOut" as const,
   // Standard ease out
-  out: "easeOut",
+  out: "easeOut" as const,
 }
 
 // ── Component Transitions ───────────────────────────────────────

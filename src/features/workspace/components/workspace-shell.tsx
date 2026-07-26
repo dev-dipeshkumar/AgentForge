@@ -1,12 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Home, Play, ChevronRight, Files, MessageSquare, Terminal as TerminalIcon } from "lucide-react"
 
 import { Button } from "@/shared/ui/button"
+import { cn } from "@/shared/utils/cn"
 import { FileTree } from "./file-tree"
 import { CodeEditor } from "@/features/editor/components/code-editor"
 import { EditorTabs } from "@/features/editor/components/editor-tabs"
@@ -113,110 +113,98 @@ export function WorkspaceShell({ projectId, children }: WorkspaceShellProps) {
       </header>
 
       {/* Main Resizable Layout */}
-      <div className="flex-1 overflow-hidden">
-        <PanelGroup direction="horizontal" autoSaveId="agentforge-workspace-layout">
+      <div className="flex-1 overflow-hidden flex">
+        
+        {/* Left Sidebar (File Explorer / Memory) */}
+        <div className="w-1/5 min-w-[200px] bg-bg-surface flex flex-col border-r border-border-default">
+          <div className="flex h-10 flex-shrink-0 items-center border-b border-border-default">
+            <button
+              onClick={() => setActiveSidebarTab("explorer")}
+              className={cn(
+                "flex h-full flex-1 items-center justify-center gap-2 text-caption font-semibold tracking-wider uppercase transition-colors",
+                activeSidebarTab === "explorer"
+                  ? "border-b-2 border-brand-primary text-brand-primary"
+                  : "text-text-secondary hover:text-text-primary hover:bg-bg-elevated"
+              )}
+            >
+              <Files className="h-4 w-4" /> Explorer
+            </button>
+            <button
+              onClick={() => setActiveSidebarTab("memory")}
+              className={cn(
+                "flex h-full flex-1 items-center justify-center gap-2 text-caption font-semibold tracking-wider uppercase transition-colors",
+                activeSidebarTab === "memory"
+                  ? "border-b-2 border-brand-primary text-brand-primary"
+                  : "text-text-secondary hover:text-text-primary hover:bg-bg-elevated"
+              )}
+            >
+              <Brain className="h-4 w-4" /> Memory
+            </button>
+          </div>
+          <div className="flex-1 overflow-auto">
+            {activeSidebarTab === "explorer" ? <FileTree /> : <MemoryPanel />}
+          </div>
+        </div>
+
+        {/* Middle Panel — AI Chat + Agent Pipeline */}
+        <div className="w-1/4 bg-bg-base flex flex-col border-r border-border-default">
+          <ChatPanel />
+        </div>
+
+        {/* Right Panel — Code Editor + Terminal (vertical split) */}
+        <div className="flex-1 bg-bg-elevated flex flex-col">
           
-          {/* Left Sidebar (File Explorer / Memory) */}
-          <Panel defaultSize={20} minSize={15} maxSize={30} className="bg-bg-surface flex flex-col">
-            <div className="flex h-10 flex-shrink-0 items-center border-b border-border-default">
+          {/* Top Section (Code / Preview) */}
+          <div className="flex-1 flex flex-col min-h-0">
+            
+            {/* Tabs for Right Panel */}
+            <div className="flex h-10 flex-shrink-0 items-center border-b border-border-default bg-bg-surface px-2 gap-1">
               <button
-                onClick={() => setActiveSidebarTab("explorer")}
+                onClick={() => setActiveRightTab("code")}
                 className={cn(
-                  "flex h-full flex-1 items-center justify-center gap-2 text-caption font-semibold tracking-wider uppercase transition-colors",
-                  activeSidebarTab === "explorer"
-                    ? "border-b-2 border-brand-primary text-brand-primary"
-                    : "text-text-secondary hover:text-text-primary hover:bg-bg-elevated"
+                  "flex items-center gap-2 rounded-t-md px-4 py-2 text-caption font-semibold transition-colors mt-1",
+                  activeRightTab === "code"
+                    ? "bg-bg-elevated text-text-primary border-t border-x border-border-default -mb-px"
+                    : "text-text-secondary hover:text-text-primary hover:bg-bg-glass"
                 )}
               >
-                <Files className="h-4 w-4" /> Explorer
+                <Code2 className="h-4 w-4" /> Code
               </button>
               <button
-                onClick={() => setActiveSidebarTab("memory")}
+                onClick={() => setActiveRightTab("preview")}
                 className={cn(
-                  "flex h-full flex-1 items-center justify-center gap-2 text-caption font-semibold tracking-wider uppercase transition-colors",
-                  activeSidebarTab === "memory"
-                    ? "border-b-2 border-brand-primary text-brand-primary"
-                    : "text-text-secondary hover:text-text-primary hover:bg-bg-elevated"
+                  "flex items-center gap-2 rounded-t-md px-4 py-2 text-caption font-semibold transition-colors mt-1",
+                  activeRightTab === "preview"
+                    ? "bg-bg-elevated text-text-primary border-t border-x border-border-default -mb-px"
+                    : "text-text-secondary hover:text-text-primary hover:bg-bg-glass"
                 )}
               >
-                <Brain className="h-4 w-4" /> Memory
+                <MonitorPlay className="h-4 w-4" /> Preview
               </button>
             </div>
-            <div className="flex-1 overflow-auto">
-              {activeSidebarTab === "explorer" ? <FileTree /> : <MemoryPanel />}
+
+            <div className="flex-1 overflow-hidden">
+              {activeRightTab === "code" ? (
+                <div className="flex h-full flex-col">
+                  <EditorTabs />
+                  <div className="flex-1 overflow-hidden">
+                    <CodeEditor />
+                  </div>
+                </div>
+              ) : (
+                <PreviewPanel />
+              )}
             </div>
-          </Panel>
+          </div>
 
-          <ResizeHandle />
+          <div className="h-1 bg-border-default hover:bg-brand-primary transition-colors cursor-row-resize flex-shrink-0" />
 
-          {/* Middle Panel — AI Chat + Agent Pipeline */}
-          <Panel defaultSize={25} minSize={20} maxSize={40} className="bg-bg-base flex flex-col">
-            <ChatPanel />
-          </Panel>
-
-          <ResizeHandle />
-
-          {/* Right Panel — Code Editor + Terminal (vertical split) */}
-          <Panel defaultSize={55} minSize={30} className="bg-bg-elevated flex flex-col">
-            <PanelGroup direction="vertical">
-              
-              {/* Top Section (Code / Preview) */}
-              <Panel defaultSize={65} minSize={30} className="flex flex-col">
-                
-                {/* Tabs for Right Panel */}
-                <div className="flex h-10 flex-shrink-0 items-center border-b border-border-default bg-bg-surface px-2 gap-1">
-                  <button
-                    onClick={() => setActiveRightTab("code")}
-                    className={cn(
-                      "flex items-center gap-2 rounded-t-md px-4 py-2 text-caption font-semibold transition-colors mt-1",
-                      activeRightTab === "code"
-                        ? "bg-bg-elevated text-text-primary border-t border-x border-border-default -mb-px"
-                        : "text-text-secondary hover:text-text-primary hover:bg-bg-glass"
-                    )}
-                  >
-                    <Code2 className="h-4 w-4" /> Code
-                  </button>
-                  <button
-                    onClick={() => setActiveRightTab("preview")}
-                    className={cn(
-                      "flex items-center gap-2 rounded-t-md px-4 py-2 text-caption font-semibold transition-colors mt-1",
-                      activeRightTab === "preview"
-                        ? "bg-bg-elevated text-text-primary border-t border-x border-border-default -mb-px"
-                        : "text-text-secondary hover:text-text-primary hover:bg-bg-glass"
-                    )}
-                  >
-                    <MonitorPlay className="h-4 w-4" /> Preview
-                  </button>
-                </div>
-
-                <div className="flex-1 overflow-hidden">
-                  {activeRightTab === "code" ? (
-                    <div className="flex h-full flex-col">
-                      <EditorTabs />
-                      <div className="flex-1 overflow-hidden">
-                        <CodeEditor />
-                      </div>
-                    </div>
-                  ) : (
-                    <PreviewPanel />
-                  )}
-                </div>
-              </Panel>
-
-              <PanelResizeHandle className="relative flex h-1 items-center justify-center bg-border-default transition-colors hover:bg-brand-primary active:bg-brand-primary group cursor-row-resize">
-                <div className="z-10 flex h-3 w-4 items-center justify-center rounded-sm border border-border-default bg-bg-surface opacity-0 transition-opacity group-hover:opacity-100 group-active:opacity-100">
-                  <div className="w-2 h-px bg-text-secondary" />
-                </div>
-              </PanelResizeHandle>
-
-              {/* Terminal */}
-              <Panel defaultSize={35} minSize={15} className="flex flex-col">
-                <Terminal />
-              </Panel>
-            </PanelGroup>
-          </Panel>
-          
-        </PanelGroup>
+          {/* Terminal */}
+          <div className="h-32 flex flex-col flex-shrink-0">
+            <Terminal />
+          </div>
+        </div>
+        
       </div>
 
       <DeployModal 
@@ -225,15 +213,5 @@ export function WorkspaceShell({ projectId, children }: WorkspaceShellProps) {
         projectId={projectId} 
       />
     </div>
-  )
-}
-
-function ResizeHandle() {
-  return (
-    <PanelResizeHandle className="relative flex w-1 items-center justify-center bg-border-default transition-colors hover:bg-brand-primary active:bg-brand-primary group cursor-col-resize">
-      <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border-default bg-bg-surface opacity-0 transition-opacity group-hover:opacity-100 group-active:opacity-100">
-        <div className="h-2 w-px bg-text-secondary" />
-      </div>
-    </PanelResizeHandle>
   )
 }

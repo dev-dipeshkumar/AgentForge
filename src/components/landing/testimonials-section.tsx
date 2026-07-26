@@ -58,7 +58,7 @@ export function TestimonialsSection() {
                 initial={{ opacity: 0, y: 30, scale: 0.95, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.8, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.8, delay: index * 0.15, ease: easings.smooth }}
               >
                 <Card className="h-full relative bg-bg-glass backdrop-glass border-border-default shadow-level-1 hover:shadow-brand-glow hover:-translate-y-1 hover:border-brand-primary/50 transition-all duration-500 group overflow-hidden">
                   <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

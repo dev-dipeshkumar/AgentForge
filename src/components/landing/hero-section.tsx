@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
+import { easings } from "@/shared/animations"
 
 type ShaderUniforms = {
   resolution: { value: [number, number] }
@@ -362,7 +363,7 @@ export function HeroSection() {
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.8, delay: 0.1, ease: easings.smooth }}
               className="mt-6 max-w-3xl text-balance text-hero text-text-primary"
             >
               Build software with{" "}
@@ -374,7 +375,7 @@ export function HeroSection() {
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.8, delay: 0.2, ease: easings.smooth }}
               className="mt-6 max-w-2xl text-pretty text-h3 leading-8 text-text-secondary"
             >
               Describe what you want to build. AgentForge’s multi-agent system
@@ -405,7 +406,7 @@ export function HeroSection() {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.8, delay: 0.3, ease: easings.smooth }}
               className="mt-10 flex flex-col gap-4 sm:flex-row"
             >
               <Button size="lg" className="group gap-2 rounded-full px-8 shadow-brand-glow transition-all hover:scale-105">
@@ -475,7 +476,7 @@ export function HeroSection() {
           <motion.div
             initial={{ opacity: 0, x: 24, scale: 0.98 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1, delay: 0.3, ease: easings.smooth }}
             className="lg:pl-6"
           >
             <MiniPreview />

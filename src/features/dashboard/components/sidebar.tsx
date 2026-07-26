@@ -16,8 +16,9 @@ import {
   ChevronRight,
   HelpCircle,
   BookOpen,
-  Github,
-  ArrowUpRight
+  GitBranch,
+  ArrowUpRight,
+  Plus
 } from "lucide-react"
 import { useSettingsStore } from "@/features/settings/stores/settings-store"
 import { SettingsModal } from "@/features/settings/components/settings-modal"
@@ -217,7 +218,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             title={collapsed ? "Star on GitHub" : undefined}
           >
             <span className="flex items-center gap-2">
-              <Github className="h-4 w-4" />
+              <GitBranch className="h-4 w-4" />
               {!collapsed && <span>Star on GitHub</span>}
             </span>
             {!collapsed && <ArrowUpRight className="h-3 w-3 opacity-50" />}

@@ -61,7 +61,7 @@ const pageVariants = {
   exit: (dir: number) => ({
     x: dir > 0 ? -40 : 40,
     opacity: 0,
-    transition: { duration: 0.2, ease: [0.4, 0, 1, 1] },
+    transition: { duration: 0.2, ease: easings.smooth },
   }),
 }
 
