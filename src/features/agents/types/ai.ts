@@ -1,6 +1,8 @@
 // ── Provider & Model Registry ────────────────────────────────────────────────
 
-export type AIProvider = 'puter' | 'openai' | 'anthropic' | 'google'
+// 'gemini' is accepted as a legacy alias for 'google' and is normalized at the
+// transport boundary in ai-service.ts.
+export type AIProvider = 'puter' | 'openai' | 'anthropic' | 'google' | 'gemini'
 
 export interface AIModel {
   id: string

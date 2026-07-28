@@ -27,10 +27,38 @@ function extractJSON(text: string): unknown {
   try {
     return JSON.parse(raw.trim())
   } catch {
-    // Fallback: extract first {...} or [...] block
-    const objMatch = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/)
-    if (objMatch) {
-      return JSON.parse(objMatch[0])
+    // Fallback: scan for the first balanced {...} or [...] block instead of
+    // a greedy match that swallows unrelated text between the first and last
+    // braces.
+    const tryParse = (slice: string) => {
+      try { return JSON.parse(slice) } catch { return undefined }
+    }
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i]
+      if (ch !== '{' && ch !== '[') continue
+      const close = ch === '{' ? '}' : ']'
+      let depth = 0
+      let inString = false
+      let escape = false
+      for (let j = i; j < raw.length; j++) {
+        const c = raw[j]
+        if (inString) {
+          if (escape) { escape = false; continue }
+          if (c === '\\') { escape = true; continue }
+          if (c === '"') inString = false
+        } else {
+          if (c === '"') inString = true
+          else if (c === ch) depth++
+          else if (c === close) {
+            depth--
+            if (depth === 0) {
+              const parsed = tryParse(raw.slice(i, j + 1))
+              if (parsed !== undefined) return parsed
+              break
+            }
+          }
+        }
+      }
     }
     throw new Error('Could not extract JSON from agent response')
   }
@@ -264,7 +292,12 @@ export async function runPipeline(userPrompt: string): Promise<void> {
         store.addGeneratedFile(f)
       }
 
-      store.updateTask(task.id, { status: 'done' })
+      // Fail the task explicitly when no files were produced so the UI
+      // doesn't silently advance with an empty result.
+      store.updateTask(task.id, { status: taskFiles.length > 0 ? 'done' : 'failed' })
+      if (taskFiles.length === 0) {
+        throw new Error(`Coder produced no files for task "${task.title}"`)
+      }
     }
 
     // Sync all generated files to the file explorer

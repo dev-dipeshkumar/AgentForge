@@ -156,9 +156,18 @@ function WebGLShaderBackground() {
       refs.uniforms.resolution.value = [width, height]
     }
 
-    initScene()
-    handleResize()
-    animate()
+    try {
+      initScene()
+      handleResize()
+      animate()
+    } catch (err) {
+      // Bail out gracefully when WebGL is unavailable (e.g. jsdom in tests or
+      // browsers with WebGL disabled). The canvas simply renders nothing
+      // instead of crashing the page.
+      // eslint-disable-next-line no-console
+      console.warn("[hero-section] WebGL initialization failed:", err)
+      return
+    }
     window.addEventListener("resize", handleResize)
 
     return () => {

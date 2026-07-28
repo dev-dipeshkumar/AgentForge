@@ -18,7 +18,15 @@ export function EditorTabs() {
     if (selectedFileId && !openTabIds.includes(selectedFileId)) {
       setOpenTabIds((prev) => [...prev, selectedFileId])
     }
-  }, [selectedFileId])
+  }, [selectedFileId, openTabIds])
+
+  // Prune tabs whose backing nodes no longer exist (deleted files / folders).
+  React.useEffect(() => {
+    setOpenTabIds((prev) => {
+      const next = prev.filter((id) => nodes[id]?.type === 'file')
+      return next.length === prev.length ? prev : next
+    })
+  }, [nodes])
 
   const closeTab = (e: React.MouseEvent, id: string) => {
     e.stopPropagation()

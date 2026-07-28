@@ -82,6 +82,7 @@ async function* streamViaAPI(
   const decoder = new TextDecoder()
   let buffer = ''
 
+  let doneYielded = false
   try {
     while (true) {
       const { done, value } = await reader.read()
@@ -95,6 +96,7 @@ async function* streamViaAPI(
         if (!line.startsWith('data: ')) continue
         const data = line.slice(6)
         if (data === '[DONE]') {
+          doneYielded = true
           yield { type: 'done' }
           return
         }
@@ -108,7 +110,10 @@ async function* streamViaAPI(
       }
     }
   } finally {
-    reader.releaseLock()
+    try { reader.releaseLock() } catch { /* noop */ }
+    // Ensure downstream consumers always receive a terminal signal even if
+    // the upstream closed without sending an explicit [DONE].
+    if (!doneYielded) yield { type: 'done' }
   }
 }
 
@@ -128,7 +133,11 @@ export const aiService = {
     if (provider === 'puter') {
       yield* streamPuter(request)
     } else {
-      yield* streamViaAPI(request)
+      // Map the legacy 'gemini' enum onto the server-side 'google' provider.
+      const serverRequest = provider === 'gemini'
+        ? { ...request, provider: 'google' as const }
+        : request
+      yield* streamViaAPI(serverRequest)
     }
   },
 

@@ -21,11 +21,14 @@ export interface ToolResult {
 
 // ── File tools ────────────────────────────────────────────────────────────────
 
-// Helper to block path traversal attacks
 function sanitizePath(path: string): string | null {
-  if (path.includes('../') || path.includes('..\\')) return null
-  if (path.startsWith('/')) return path.substring(1)
-  return path
+  if (typeof path !== 'string' || path.length === 0) return null
+  const normalized = path.replace(/\\/g, '/').replace(/^\/+/, '')
+  const segments = normalized.split('/')
+  for (const seg of segments) {
+    if (seg === '' || seg === '.' || seg === '..') return null
+  }
+  return normalized
 }
 
 function file_read(args: { path: string }): string {
@@ -33,10 +36,10 @@ function file_read(args: { path: string }): string {
   if (!safePath) return `Error: Invalid path. Path traversal is not allowed.`
 
   const nodes = useFileStore.getState().nodes
-  const node = Object.values(nodes).find(
-    (n) => n.type === 'file' && (n.id === safePath || n.name === safePath.split('/').pop())
-  )
-  if (!node) return `Error: File not found: ${safePath}`
+  // Match by full id (path) only to avoid reading a same-named file from
+  // a different directory.
+  const node = nodes[safePath]
+  if (!node || node.type !== 'file') return `Error: File not found: ${safePath}`
   return node.content ?? '(empty file)'
 }
 
@@ -123,34 +126,72 @@ function file_list(args: { directory?: string }): string {
 
 // ── Terminal tool ─────────────────────────────────────────────────────────────
 
-async function terminal_run(args: { command: string }): Promise<string> {
-  // Access the runtime through the window-mounted container reference
-  // The useRuntime hook is not accessible here directly (it's a React hook)
-  // We use the global webcontainer instance stored on window
-  const container = (window as any).__agentforge_wc
+function isDangerousCommand(command: string): boolean {
+  // Tokenize on whitespace so we cannot be bypassed by extra spaces or tabs,
+  // and match the actual command binary against an exact blacklist of
+  // destructive commands (no substring checks).
+  const tokens = command.trim().split(/\s+/).filter(Boolean)
+  const binary = tokens[0]?.split('/').pop() ?? ''
+  if (!binary) return true
 
+  if (binary === 'rm') {
+    const flags = tokens.slice(1).filter(t => t.startsWith('-') && !t.startsWith('--'))
+    const longFlags = tokens.slice(1).filter(t => t.startsWith('--'))
+    const hasRecursive =
+      flags.some(f => /[rR]/.test(f.slice(1))) ||
+      longFlags.includes('--recursive') ||
+      longFlags.includes('-r') ||
+      longFlags.includes('-R')
+    const hasForce =
+      flags.some(f => /f/.test(f.slice(1))) ||
+      longFlags.includes('--force') ||
+      longFlags.includes('-f')
+    if (hasRecursive && hasForce) return true
+  }
+
+  if (binary === 'mkfs' || binary === 'sudo' || binary === 'dd' || binary === 'chmod') {
+    return true
+  }
+
+  return false
+}
+
+async function terminal_run(args: { command: string }): Promise<string> {
+  if (typeof args.command !== 'string' || args.command.trim() === '') {
+    return 'Error: Empty command.'
+  }
+
+  if (isDangerousCommand(args.command)) {
+    return 'Error: Command rejected for security reasons. Destructive commands are not allowed.'
+  }
+
+  type WcProcess = {
+    output: ReadableStream<string>
+    exit: Promise<number>
+  }
+  type WcContainer = { spawn: (cmd: string, args: string[]) => Promise<WcProcess> }
+  const w = window as unknown as { __agentforge_wc?: WcContainer }
+  const container = w.__agentforge_wc
   if (!container) {
     return 'WebContainer not ready. Boot the runtime first by clicking "Run" in the terminal panel.'
   }
 
-  // Blacklist of destructive/dangerous commands
-  const DANGEROUS_COMMANDS = ['rm -rf', 'mkfs', 'dd', 'sudo', 'chmod -R 777']
-  if (DANGEROUS_COMMANDS.some(cmd => args.command.includes(cmd))) {
-    return 'Error: Command rejected for security reasons. Destructive commands are not allowed.'
-  }
-
   const output: string[] = []
-  const [cmd, ...rest] = args.command.split(' ')
-  const process = await container.spawn(cmd!, rest)
+  const tokens = args.command.trim().split(/\s+/)
+  const cmd = tokens.shift() ?? ''
+  const proc = await container.spawn(cmd, tokens)
 
-  process.output.pipeTo(
-    new WritableStream({
-      write(data: string) { output.push(data) },
-    })
-  )
-
-  const exitCode = await process.exit
-  return `Exit code: ${exitCode}\n${output.join('')}`
+  // Drain output fully before awaiting exit so we don't truncate late output.
+  const exitPromise = proc.exit.then((code: number) => ({ kind: 'exit' as const, code }))
+  const pipePromise = proc.output
+    .pipeTo(new WritableStream({ write(data: string) { output.push(data) } }))
+    .then(() => ({ kind: 'pipe' as const }))
+  const settled = await Promise.race([exitPromise, pipePromise])
+  if (settled.kind === 'pipe') {
+    // Stream closed — now wait for exit to get the real code.
+    return `Exit code: ${await proc.exit}\n${output.join('')}`
+  }
+  return `Exit code: ${settled.code}\n${output.join('')}`
 }
 
 // ── Web search tool ───────────────────────────────────────────────────────────

@@ -5,7 +5,7 @@ import HomePage from '@/app/page'
 describe('HomePage', () => {
   it('renders the branding text', () => {
     render(<HomePage />)
-    const heading = screen.getByText(/AgentForge/i)
-    expect(heading).toBeInTheDocument()
+    const heading = screen.getAllByText(/AgentForge/i)
+    expect(heading.length).toBeGreaterThan(0)
   })
 })

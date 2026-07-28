@@ -122,35 +122,48 @@ export function useRuntime(): UseRuntimeReturn {
     }
   }, [addOutput, buildFileSystemTree])
 
+  const mountedRef = useRef(true)
+  const safeSetState = useCallback((updater: (prev: RuntimeState) => RuntimeState) => {
+    if (!mountedRef.current) return
+    setState(updater)
+  }, [])
+  const safeAddOutput = useCallback((line: string) => {
+    if (!mountedRef.current) return
+    addOutput(line)
+  }, [addOutput])
+
   const runCommand = useCallback(
     async (command: string) => {
       if (!containerRef.current) {
-        addOutput("[AgentForge] Runtime not ready. Booting first...")
+        safeAddOutput("[AgentForge] Runtime not ready. Booting first...")
         await boot()
       }
 
       const container = containerRef.current
       if (!container) return
 
-      setState((prev) => ({ ...prev, status: "running" }))
-      addOutput(`$ ${command}`)
+      safeSetState((prev) => ({ ...prev, status: "running" }))
+      safeAddOutput(`$ ${command}`)
 
-      const [cmd, ...args] = command.split(" ")
-      const process = await container.spawn(cmd, args)
+      const tokens = command.trim().split(/\s+/)
+      const cmd = tokens.shift() ?? ""
+      const proc = await container.spawn(cmd, tokens)
 
-      process.output.pipeTo(
+      // Drain output fully so late output isn't lost when the process exits.
+      const exitPromise = proc.exit
+      const pipePromise = proc.output.pipeTo(
         new WritableStream({
-          write(data) {
-            addOutput(data)
+          write(data: string) {
+            safeAddOutput(data)
           },
         })
       )
-
-      const exitCode = await process.exit
-      addOutput(`[Process exited with code ${exitCode}]`)
-      setState((prev) => ({ ...prev, status: "ready" }))
+      const settled = await Promise.race([pipePromise, exitPromise])
+      const exitCode = settled === pipePromise ? await proc.exit : (settled as number)
+      safeAddOutput(`[Process exited with code ${exitCode}]`)
+      safeSetState((prev) => ({ ...prev, status: "ready" }))
     },
-    [boot, addOutput]
+    [boot, safeAddOutput, safeSetState]
   )
 
   const installAndRun = useCallback(async () => {
@@ -158,9 +171,17 @@ export function useRuntime(): UseRuntimeReturn {
     await runCommand("npm run dev")
   }, [runCommand])
 
-  // Boot on mount
+  // Boot on mount and tear down the WebContainer on unmount so listeners and
+  // post-unmount setState calls don't leak.
   useEffect(() => {
+    mountedRef.current = true
     boot()
+    return () => {
+      mountedRef.current = false
+      const container = containerRef.current as { teardown?: () => Promise<void> } | null
+      containerRef.current = null
+      container?.teardown?.().catch(() => { /* ignore teardown errors */ })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

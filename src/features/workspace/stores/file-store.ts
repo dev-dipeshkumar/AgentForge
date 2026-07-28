@@ -83,7 +83,7 @@ export const useFileStore = create<FileStoreState>((set) => ({
 
   deleteNode: (id) => set((state) => {
     const newNodes = { ...state.nodes }
-    
+
     // Recursive function to delete a node and all its children
     const deleteRecursively = (nodeId: string) => {
       delete newNodes[nodeId]
@@ -93,12 +93,17 @@ export const useFileStore = create<FileStoreState>((set) => ({
         }
       })
     }
-    
+
     deleteRecursively(id)
-    
+
+    // If the selected file was inside the deleted subtree, clear the selection
+    // so we don't leave a dangling pointer to a now-missing node.
+    const selected = state.selectedFileId
+    const stillExists = selected !== null && newNodes[selected] !== undefined
+
     return {
       nodes: newNodes,
-      selectedFileId: state.selectedFileId === id ? null : state.selectedFileId
+      selectedFileId: stillExists ? selected : null,
     }
   })
 }))

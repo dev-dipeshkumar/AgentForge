@@ -66,17 +66,10 @@ export function ChatPanel() {
     }
     addMessage(userMsg)
 
-    // Trigger the full multi-agent pipeline
-    try {
-      await start(userText)
-    } catch {
-      addMessage({
-        id: generateId(),
-        role: "error",
-        content: "The pipeline encountered an error. Please try again.",
-        createdAt: new Date().toISOString(),
-      })
-    }
+    // The pipeline-status effect below already injects an "❌ An error occurred"
+    // message when status becomes 'error', so we just let any thrown error
+    // propagate after marking the pipeline as errored.
+    await start(userText)
   }
 
   const handleReset = () => {

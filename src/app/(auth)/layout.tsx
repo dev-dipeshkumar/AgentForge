@@ -37,12 +37,19 @@ export default function AuthLayout({
   children: React.ReactNode
 }) {
   const [testimonialIndex, setTestimonialIndex] = React.useState(0)
+  const [mounted, setMounted] = React.useState(false)
 
   React.useEffect(() => {
     setTestimonialIndex(Math.floor(Math.random() * testimonials.length))
+    setMounted(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const testimonial = testimonials[testimonialIndex]!
+  // Always render the same testimonial on the initial paint so SSR and the
+  // first client render match. After hydration we may swap to a random one.
+  const testimonial = mounted
+    ? (testimonials[testimonialIndex] ?? testimonials[0]!)
+    : testimonials[0]!
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
